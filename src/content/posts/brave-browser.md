@@ -1,7 +1,6 @@
 ---
 title: "Brave – en browser, der beskytter dig"
 date: 2026-11-29
-author: yakogelg
 tags: [dansk, browser, privatliv, brave]
 excerpt: "De fleste kender Chrome, Safari eller Firefox. Men kender du Brave-browseren?"
 ---
