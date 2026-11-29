@@ -11,7 +11,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content, data } = await getEntry(post.collection, post.slug);
+const entry = await getEntry(post.collection, post.slug);
+const { Content } = await entry.render();
+const { data } = entry;
 ---
 
 <BaseLayout title={data.title}>
