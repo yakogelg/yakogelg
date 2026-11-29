@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts');
+posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Hjem">
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold">Velkommen til min blog</h1>
+    <p class="text-slate-600 mt-2">Teknologi, privatliv og dansk – skrevet af yakogelg.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {posts.map((post) => (
+      <article class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+        <time class="text-xs text-slate-500 mb-2 block">
+          {new Date(post.data.date).toLocaleDateString('da-DK')}
+        </time>
+        <h2 class="text-xl font-bold mb-2">
+          <a href={`/posts/${post.slug}/`}>{post.data.title}</a>
+        </h2>
+        <p class="text-slate-600 mb-4">{post.data.excerpt}</p>
+        <div class="flex flex-wrap gap-2">
+          {post.data.tags.map((tag) => (
+            <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">{tag}</span>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
