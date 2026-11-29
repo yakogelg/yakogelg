@@ -1,39 +1,62 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { formatDate, readingTime, postUrl } from '../lib/posts';
 
-const allPosts = await getCollection('posts');
-const posts = allPosts
-  .filter((p) => p.collection === 'posts')
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 ---
 
-<BaseLayout title="Hjem">
-  <div class="mb-8">
-    <h1 class="text-4xl font-bold">Velkommen til min blog</h1>
-    <p class="text-slate-600 mt-2">Teknologi, privatliv og dansk – skrevet af yakogelg.</p>
-  </div>
+<BaseLayout>
+  <section class="max-w-3xl pt-8 pb-16 sm:pt-16 sm:pb-24">
+    <p class="text-sm font-medium tracking-wide text-clay mb-5">En lille dansk blog</p>
+    <h1 class="text-5xl sm:text-6xl font-light leading-[1.05] text-ink">
+      Tanker om teknologi,<br />
+      <em class="italic font-normal text-clay">privatliv</em> og hverdag.
+    </h1>
+    <p class="font-serif text-xl text-muted mt-6 max-w-xl leading-relaxed">
+      Korte, ærlige tekster om de værktøjer, vi bruger hver dag – og hvordan de kan gøre livet lidt bedre.
+    </p>
+  </section>
 
-  {posts.length > 0 ? (
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {posts.map((post) => (
-        <article class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <time class="text-xs text-slate-500 mb-2 block">
-            {new Date(post.data.date).toLocaleDateString('da-DK')}
-          </time>
-          <h2 class="text-xl font-bold mb-2">
-            <a href={`/yakogelg/posts/${post.slug}/`}>{post.data.title}</a>
-          </h2>
-          <p class="text-slate-600 mb-4">{post.data.excerpt}</p>
-          <div class="flex flex-wrap gap-2">
-            {post.data.tags.map((tag) => (
-              <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">{tag}</span>
-            ))}
-          </div>
-        </article>
-      ))}
+  <section>
+    <div class="flex items-baseline justify-between border-b border-line pb-3 mb-2">
+      <h2 class="font-sans text-sm font-medium tracking-wide text-muted">Seneste indlæg</h2>
+      <span class="text-sm text-muted">{posts.length} indlæg</span>
     </div>
-  ) : (
-    <p class="text-slate-500">Ingen indlæg endnu.</p>
-  )}
+
+    {posts.length > 0 ? (
+      <ul>
+        {posts.map((post) => (
+          <li class="border-b border-line">
+            <a
+              href={postUrl(post)}
+              class="group grid sm:grid-cols-[10rem_1fr] gap-2 sm:gap-8 py-8 -mx-4 px-4 rounded-2xl transition-colors hover:bg-surface/60"
+            >
+              <time datetime={post.data.date.toISOString()} class="text-sm text-muted pt-1.5">
+                {formatDate(post.data.date)}
+              </time>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-normal leading-tight text-ink group-hover:text-clay transition-colors">
+                  {post.data.title}
+                </h3>
+                {post.data.excerpt && (
+                  <p class="font-serif text-lg text-muted mt-3 leading-relaxed">{post.data.excerpt}</p>
+                )}
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-4 text-sm text-muted">
+                  <span>{readingTime(post)}</span>
+                  {post.data.tags.map((tag) => (
+                    <span class="before:content-['·'] before:mr-3">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="font-serif text-lg text-muted py-8">Ingen indlæg endnu.</p>
+    )}
+  </section>
 </BaseLayout>

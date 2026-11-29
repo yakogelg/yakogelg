@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { formatDate, readingTime } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -10,27 +11,41 @@ export async function getStaticPaths() {
   }));
 }
 
-const { post } = Astro.props;
-const entry = await getEntry(post.collection, post.slug);
-const { Content } = await entry.render();
-const { data } = entry;
+const { post } = Astro.props as { post: CollectionEntry<'posts'> };
+const { Content } = await post.render();
+const { data } = post;
+const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title={data.title}>
-  <article class="max-w-2xl mx-auto">
-    <time class="text-xs text-slate-500 mb-4 block">
-      {new Date(data.date).toLocaleDateString('da-DK')}
-    </time>
-    <h1 class="text-4xl font-bold mb-6">{data.title}</h1>
+<BaseLayout title={data.title} description={data.excerpt}>
+  <article class="max-w-prose mx-auto">
+    <a href={base} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-clay transition-colors mb-12">
+      <span aria-hidden="true">←</span> Alle indlæg
+    </a>
 
-    {data.tags && data.tags.length > 0 && (
-      <div class="mb-8 flex flex-wrap gap-2">
-        {data.tags.map((tag) => (
-          <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">{tag}</span>
-        ))}
+    <header class="mb-12">
+      <div class="flex flex-wrap items-center gap-x-3 text-sm text-muted mb-6">
+        <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post)}</span>
       </div>
-    )}
+      <h1 class="text-4xl sm:text-5xl font-light leading-[1.1] text-ink">{data.title}</h1>
+      {data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-2 mt-8">
+          {data.tags.map((tag) => (
+            <span class="px-3 py-1 rounded-full bg-surface text-muted text-xs font-medium">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
 
-    <Content />
+    <div class="prose prose-lg prose-yak font-serif max-w-none prose-headings:font-display prose-headings:tracking-tight prose-h2:text-3xl prose-h2:mt-14 prose-h3:text-xl prose-h3:mt-10 prose-li:my-1">
+      <Content />
+    </div>
+
+    <footer class="mt-20 pt-8 border-t border-line flex items-center justify-between text-sm">
+      <span class="text-muted">Skrevet af <span class="text-ink">{data.author}</span></span>
+      <a href={base} class="text-clay hover:underline underline-offset-4">Læs flere indlæg →</a>
+    </footer>
   </article>
 </BaseLayout>

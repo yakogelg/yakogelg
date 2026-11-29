@@ -3,6 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Om">
-  <h1>Om</h1>
-  <p>Jeg hedder yakogelg og skriver om teknologi, privatliv og dansk.</p>
+  <article class="max-w-prose mx-auto pt-8">
+    <p class="text-sm font-medium tracking-wide text-clay mb-5">Om bloggen</p>
+    <h1 class="text-5xl font-light leading-tight text-ink mb-10">
+      Hej, og <em class="italic text-clay">velkommen</em>.
+    </h1>
+    <div class="prose prose-lg prose-yak font-serif max-w-none">
+      <p>Yak og Elg er en lille blog om teknologi, privatliv og hverdag – skrevet på dansk.</p>
+    </div>
+  </article>
 </BaseLayout>

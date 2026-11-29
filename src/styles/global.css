@@ -1,17 +1,78 @@
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/source-serif-4/opsz-italic.css';
+@import '@fontsource-variable/inter/index.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-bold text-slate-900;
+  /* Warm paper palette (RGB triplets so Tailwind opacity modifiers work) */
+  :root {
+    --paper: 250 249 245;
+    --surface: 240 238 230;
+    --ink: 20 20 19;
+    --muted: 107 105 99;
+    --line: 226 223 211;
+    --clay: 196 98 66;
+    color-scheme: light;
   }
-  h1 { @apply text-3xl md:text-4xl mb-4; }
-  h2 { @apply text-2xl md:text-3xl mb-3 mt-6; }
-  h3 { @apply text-xl md:text-2xl mb-2 mt-4; }
-  p { @apply mb-4 leading-relaxed text-slate-700; }
-  a { @apply text-blue-600 hover:underline; }
-  ul { @apply list-disc list-inside mb-4; }
-  ol { @apply list-decimal list-inside mb-4; }
-  blockquote { @apply border-l-4 border-blue-500 pl-4 italic text-slate-600 my-4; }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: 31 30 29;
+      --surface: 42 41 39;
+      --ink: 240 238 230;
+      --muted: 163 160 150;
+      --line: 58 56 53;
+      --clay: 222 128 96;
+      color-scheme: dark;
+    }
+  }
+
+  html {
+    @apply bg-paper text-ink antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern', 'liga';
+  }
+
+  ::selection {
+    @apply bg-clay/20;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-clay;
+  }
+}
+
+@layer components {
+  .prose h2 {
+    @apply font-medium;
+  }
+  .prose h3 {
+    @apply font-medium;
+  }
+  .prose a {
+    @apply underline decoration-clay/40 underline-offset-[3px] transition-colors;
+  }
+  .prose a:hover {
+    @apply decoration-clay;
+  }
+  /* Large first paragraph, editorial style */
+  .prose > p:first-of-type {
+    @apply text-[1.3em] leading-relaxed text-ink;
+  }
 }
